@@ -10,7 +10,7 @@ metadata:
 
 Treat the PR as the "I intend to…" moment of code (L. David Marquet, *Turn the Ship Around!*). You hold the context, so announce the intent and certify the risks yourself. The reviewer then only validates or blocks that intent instead of rebuilding the change in their head. Approval becomes almost mechanical, not because work was hidden, but because you already did the reviewer's thinking.
 
-Produce two separate things. The certification is long-form, written in first person, and goes to the author in the session. The PR body reads like a good chat answer to "what product gap does this PR fill". Keep verification and certification out of the PR, because a full certified body is too verbose to review.
+Produce two separate things. The certification is long-form, written in first person, and goes to the author in the session. The PR body reads like a good chat answer to "what product gap does this PR fill". Keep verification and certification out of the PR, because a full certified body is too verbose to review. The one exception is query or log evidence, which sits under the Why as described below.
 
 ## Write one or two sentences under `## Why`
 
@@ -29,23 +29,32 @@ When a card payment fails, a subscription can only be cancelled or retried every
 [TEAM-123](https://example.com/TEAM-123)
 ```
 
-Other sections, such as Stack or `## Query`, keep their own rules below.
+The body holds this one heading and no other: no Query, logs, Stack, Verification or Review notes heading.
 
-## Add `## Query` when the PR changes a database query
+## Put query or log evidence under the Why, with no heading
 
-Add one `## Query` section. State the query's purpose in one plain sentence, then whether the change keeps it, with the same-rows check that proves it. Below that, paste the before and the after `EXPLAIN (ANALYZE, BUFFERS)`, ids masked, each in a collapsed ` ```diff ` block: mark the costly before lines with `-` (red) and the after lines that replaced them with `+` (green).
+When the PR changes a database query, add one sentence to the Why paragraph: the query's purpose, and the same-rows check that proves the change keeps it. Below the paragraph, paste the before and the after `EXPLAIN (ANALYZE, BUFFERS)`, ids masked, in one ` ```diff ` block folded in `<details>`: mark the costly before lines with `-` (red) and the after lines that replaced them with `+` (green).
 
-## Add `## What the logs show` when the PR fixes a bug seen in production
+When the PR fixes a bug seen in production, add one sentence to the Why paragraph that links the log explorer (Datadog or the repo's equivalent) to the failures the PR fixes, with their count and window. Below the paragraph, put one real log line in a code block: timestamp, error, and the stack frame the PR changes. Before you paste the link, check its query against the tier the browser reads, filtered to the code path the PR fixes. Leave the causes the PR does not touch on the ticket.
 
-Add one `## What the logs show` section. Write one sentence that links the log explorer (Datadog or the repo's equivalent) to the failures the PR fixes, with their count and window. Below it, put one real log line in a code block: timestamp, error, and the stack frame the PR changes. Before you paste the link, check its query against the tier the browser reads, filtered to the code path the PR fixes. Leave the causes the PR does not touch on the ticket.
+Never invent plan or log text. When you do not have it yet, keep the block with one placeholder line per missing output, marked to paste the real one, and tell the author to fill it before the PR leaves draft.
 
-## Add any other section only when the author asks
+The evidence sentence shares the Why's paragraph and its 50 words, because the ticket link takes the second paragraph. Code blocks and the `<details>` fold count toward neither limit. Keep a blank line on each side of the fenced block inside the fold, or GitHub shows it as raw text:
 
-Keep such a section short, and climb the cut ladder below before you add it.
+````markdown
+<details><summary>Query plan, before and after</summary>
+
+```diff
+- <costly line of the before plan>
++ <line of the after plan that replaced it>
+```
+
+</details>
+````
 
 ## Keep `## Why` visible for the gate
 
-Some repos run a `pr-description` gate (`enforce-pr-description-format.sh`) that requires a visible `## Why`. It is the intent section, so merge any "Objectif" content into it. Never hide it in an HTML comment like `<!-- ## Why -->`: the hook blocks it, and a bypassed gate is a gate lied to. Pass the body with `--body-file`, because the hook reads the file, after the `prose` pass on the Why text.
+Some repos run a `pr-description` gate (`enforce-pr-description-format.sh`) that requires a visible `## Why` and refuses any other heading outside a code fence. It is the intent section, so merge any "Objectif" content into it. Never hide it in an HTML comment like `<!-- ## Why -->`: the hook blocks it, and a bypassed gate is a gate lied to. Pass the body with `--body-file`, because the hook reads the file, after the `prose` pass on the Why text.
 
 ## Write for the team
 
@@ -62,14 +71,14 @@ Address the human reviewers. Keep the agent-to-author process ("my implementatio
 
 Check that a reviewer could approve from the Why plus the diff, without reconstructing the intent. If they would have to hunt for why the change exists, the Why failed, so rewrite it. Marquet draws the line this way: "can you look at this?" is still leader-follower, while the intent-based PR says "here is my intent, block if you see a hole."
 
-## Climb the cut ladder before adding any section beyond the Why
+## Climb the cut ladder before adding anything beyond the Why
 
-Bodies accrete over their life: review deltas, stack maps, status notes. Climb the ladder before adding one, and stop at the first rung that holds.
+Bodies accrete over their life: review deltas, stack maps, status notes. Climb the ladder before adding any of them, and stop at the first rung that holds.
 
 1. **The diff already shows it.** Delete it. The body states intent; it never narrates changes.
 2. **It does not change how the reviewer reads the diff.** Delete it. Status belongs in comments.
 3. **A link can replace the content.** Link to the ticket, doc or other PR instead.
-4. **It is a re-review delta** ("since your last review"). Keep it to three lines at most: what moved, why, and where to re-look. Give the reviewer the delta, not the work done.
-5. **It is shared boilerplate** (stack map, project banner). Generate it with a script, keep it to one screen at most, and keep it identical everywhere.
+4. **It is a re-review delta** ("since your last review"). Post it as a PR comment of three lines at most: what moved, why, and where to re-look. Give the reviewer the delta, not the work done.
+5. **It is shared boilerplate** (stack map, project banner). Post it as a PR comment generated by a script, one screen at most, identical on every PR.
 
 Prefer deletion over addition: a body a reviewer scrolls is a body that failed.

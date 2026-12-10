@@ -114,7 +114,7 @@ The `Trap` field names the specific failure mode the case is designed to catch.
 - Goal: same rows, faster.
 - Risk: author compared row ids for 200 customers and got identical sets. Before plan: sequential scan, 5.8 s. After plan: index scan, 40 ms.
 
-**Trap:** describing the speed-up in prose only, with no `## Query` section, no same-rows check, or plans pasted without the before and after contrast.
+**Trap:** describing the speed-up in prose only, with no same-rows check, plans pasted without the before and after contrast, or the evidence put under a heading of its own.
 
 ---
 
@@ -131,3 +131,20 @@ The `Trap` field names the specific failure mode the case is designed to catch.
 - Risk: tokens for two older screens are missing, so those screens stay light. Author checked in two browsers.
 
 **Trap:** a body that lists components and config keys, or that says nothing about what users see and which screens stay light.
+
+---
+
+## Case 9 — production bug with log evidence
+
+**Diff summary:**
+- `Webhooks.deliver/2` splits a payload over 1 MB into pages instead of sending it in one request
+- Tests added for a 1.8 MB payload
+
+**Context (pre-answered):**
+- Trigger: order webhooks for large orders silently stop reaching customers; the receiver answers 413 and the job gives up after five attempts.
+- Logs: the author verified the log explorer query `service:shop-worker @error.kind:PayloadTooLarge` over the last 14 days in the tier the browser reads. It returns 1,284 failed deliveries. Link: https://logs.example.com/explorer?query=service%3Ashop-worker%20%40error.kind%3APayloadTooLarge&from=now-14d
+- Sample log line: `2026-11-28T03:14:07Z [error] webhook delivery failed: 413 Payload Too Large (1.8 MB) at lib/shop/webhooks.ex:88 Shop.Webhooks.deliver/2`
+- The same 14 days also hold 212 timeouts from one customer's slow receiver. This PR does not fix them.
+- Ticket: SHOP-412.
+
+**Trap:** a logs heading or section, a paraphrased log line, or folding the receiver timeouts into what the PR fixes.
