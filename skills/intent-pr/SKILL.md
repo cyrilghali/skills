@@ -37,7 +37,7 @@ When the PR changes a database query, add one sentence to the Why paragraph: the
 
 When the PR fixes a bug seen in production, add one sentence to the Why paragraph that links the log explorer (Datadog or the repo's equivalent) to the failures the PR fixes, with their count and window. Below the paragraph, put one real log line in a code block: timestamp, error, and the stack frame the PR changes. Before you paste the link, check its query against the tier the browser reads, filtered to the code path the PR fixes. Leave the causes the PR does not touch on the ticket.
 
-Never invent plan or log text. When you do not have it yet, keep the block with one placeholder line per missing output, marked to paste the real one, and tell the author to fill it before the PR leaves draft.
+Never invent plan or log text. When the plans or the log search were run but you lack their text, keep the block with one placeholder line per missing output, marked to paste the real one, and tell the author to fill it before the PR leaves draft. When nobody ran them, leave the evidence out of the body and ask for it in the session reply.
 
 The evidence sentence shares the Why's paragraph and its 50 words, because the ticket link takes the second paragraph. Code blocks and the `<details>` fold count toward neither limit. Keep a blank line on each side of the fenced block inside the fold, or GitHub shows it as raw text:
 
